@@ -1,0 +1,25 @@
+# /etc/wireguard/wg0.conf on the VPN gateway (Rock Pi 4B+)
+# Placeholders only. Never commit real private keys.
+
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = YOUR_SERVER_PRIVATE_KEY
+# end0 is the Rock Pi's ethernet interface (often eth0 on other boards)
+PostUp = iptables -t nat -A POSTROUTING -o end0 -j MASQUERADE; iptables -A FORWARD -i wg0 -j ACCEPT; iptables -A FORWARD -o wg0 -j ACCEPT
+PostDown = iptables -t nat -D POSTROUTING -o end0 -j MASQUERADE; iptables -D FORWARD -i wg0 -j ACCEPT; iptables -D FORWARD -o wg0 -j ACCEPT
+
+[Peer]
+# Owner laptop (full office access)
+PublicKey = OWNER_LAPTOP_PUBLIC_KEY
+AllowedIPs = 10.8.0.2/32
+
+[Peer]
+# Owner phone (full office access)
+PublicKey = OWNER_PHONE_PUBLIC_KEY
+AllowedIPs = 10.8.0.3/32
+
+[Peer]
+# Staff 1 laptop (file server only)
+PublicKey = STAFF1_LAPTOP_PUBLIC_KEY
+AllowedIPs = 10.8.0.4/32

@@ -1,0 +1,16 @@
+# WireGuard config for one staff laptop or phone.
+# Each person gets their own copy with their own key and VPN address.
+
+[Interface]
+PrivateKey = THIS_DEVICE_PRIVATE_KEY
+Address = 10.8.0.4/24
+DNS = 1.1.1.1
+
+[Peer]
+PublicKey = YOUR_SERVER_PUBLIC_KEY
+Endpoint = yourname.duckdns.org:51820
+# What this person can reach. File server only:
+AllowedIPs = 192.168.2.30/32
+# Full office network instead (owner / IT):
+# AllowedIPs = 192.168.2.0/24, 10.8.0.0/24
+PersistentKeepalive = 25
