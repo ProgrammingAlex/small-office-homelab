@@ -1,0 +1,31 @@
+// Network diagram for the small office file sharing and remote access setup.
+// Render with: dot -Tpng network-diagram.dot -o network-diagram.png
+digraph network {
+  graph [rankdir=LR, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.8];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#eef3f8", color="#5b7083"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5b7083"];
+
+  subgraph cluster_remote {
+    label="Remote staff (anywhere)"; fontname="Helvetica"; fontsize=11; style="rounded,dashed"; color="#9aa9b7";
+    laptop [label="Laptop\nWireGuard 10.8.0.2"];
+    phone  [label="Phone\nWireGuard 10.8.0.3"];
+  }
+
+  internet [label="Internet", shape=ellipse, fillcolor="#ffffff"];
+  router   [label="Router\nonly UDP 51820 forwarded", fillcolor="#fff4d6", color="#c79a1c"];
+
+  subgraph cluster_lan {
+    label="Office LAN 192.168.2.0/24"; fontname="Helvetica"; fontsize=11; style="rounded"; color="#5b7083";
+    gateway [label="VPN gateway\nRock Pi 4B+ · Armbian\nWireGuard · 192.168.2.40", fillcolor="#e3f4ea", color="#2f7a4f"];
+    files   [label="File server\nRaspberry Pi 5 · 2 TB NVMe\nSamba · 192.168.2.30", fillcolor="#e3f4ea", color="#2f7a4f"];
+    office  [label="Office PCs\non the LAN"];
+  }
+
+  laptop -> internet [label="encrypted tunnel"];
+  phone  -> internet;
+  internet -> router [label="UDP 51820"];
+  router -> gateway;
+  gateway -> files [label="SMB (port 445)\nper-person shares"];
+  office -> files [label="SMB"];
+  gateway -> files [label="nightly backup\n03:30", style=dashed, constraint=false];
+}
